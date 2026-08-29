@@ -1,0 +1,10 @@
+.git
+.github
+.streamlit/secrets.toml
+venv
+__pycache__
+*.py[cod]
+.env
+data
+notebooks
+tests

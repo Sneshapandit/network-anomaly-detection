@@ -34,18 +34,32 @@ class PreprocessingContractTests(unittest.TestCase):
 
         self.assertEqual(transformed.shape, (1, 4))
 
+    def test_missing_required_column_is_rejected(self):
+        incomplete_features = pd.DataFrame({"dur": [0.4], "proto": ["tcp"]})
 
-class EvaluationAndApiTests(unittest.TestCase):
-    def setUp(self):
-        self.training_features = pd.DataFrame(
+        with self.assertRaisesRegex(ValueError, "missing required feature columns"):
+            transform_features(incomplete_features, self.encoder, self.scaler, self.metadata)
+
+    def test_optional_target_columns_are_removed_before_transformation(self):
+        uploaded_data = pd.DataFrame(
             {
-                "dur": [0.1, 0.2, 0.3],
-                "spkts": [1, 2, 3],
-                "proto": ["tcp", "udp", "tcp"],
+                "dur": [0.4],
+                "spkts": [4],
+                "proto": ["tcp"],
+                "label": [1],
+                "attack_cat": ["Generic"],
+                "id": [999],
             }
         )
-        self.encoder, self.scaler, self.metadata = fit_preprocessor(self.training_features)
 
+        transformed = prepare_features(
+            uploaded_data, self.encoder, self.scaler, self.metadata
+        )
+
+        self.assertEqual(transformed.shape, (1, 4))
+
+
+class EvaluationAndApiTests(unittest.TestCase):
     def test_detection_metrics_include_operational_error_rates(self):
         results = detection_metrics(
             labels=pd.Series([0, 0, 1, 1]).to_numpy(),
@@ -77,30 +91,6 @@ class EvaluationAndApiTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 400)
         self.assertEqual(response.json()["detail"], "The uploaded CSV is empty.")
-
-    def test_missing_required_column_is_rejected(self):
-        incomplete_features = pd.DataFrame({"dur": [0.4], "proto": ["tcp"]})
-
-        with self.assertRaisesRegex(ValueError, "missing required feature columns"):
-            transform_features(incomplete_features, self.encoder, self.scaler, self.metadata)
-
-    def test_optional_target_columns_are_removed_before_transformation(self):
-        uploaded_data = pd.DataFrame(
-            {
-                "dur": [0.4],
-                "spkts": [4],
-                "proto": ["tcp"],
-                "label": [1],
-                "attack_cat": ["Generic"],
-                "id": [999],
-            }
-        )
-
-        transformed = prepare_features(
-            uploaded_data, self.encoder, self.scaler, self.metadata
-        )
-
-        self.assertEqual(transformed.shape, (1, 4))
 
 
 if __name__ == "__main__":

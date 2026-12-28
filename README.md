@@ -2,8 +2,6 @@
 
 An end-to-end machine-learning system for detecting anomalous network traffic in the UNSW-NB15 dataset. The project combines a normal-only autoencoder, reproducible preprocessing, validation-based threshold selection, a Streamlit dashboard, and batch inference for new CSV files.
 
-> The project is designed to demonstrate production-minded ML practice: no preprocessing leakage, reproducible artifacts, separated validation and test evaluation, inference without retraining, transparent model comparison, and deployable inference.
-
 ## What it does
 
 ```text
@@ -47,20 +45,21 @@ tests/                           Unit tests for preprocessing and inference cont
 Prerequisites: Python 3.11+ and the UNSW-NB15 train/test CSV files in `data/raw/`.
 
 ```powershell
+python -m venv venv
 .\venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 
 # Create train/validation/test arrays and preprocessing artifacts.
-python src\preprocess.py
+python -m src.preprocess
 
 # Train the autoencoder and save model, threshold, metrics, and metadata.
-python src\model.py
+python -m src.model
 
 # Evaluate the saved production configuration on the untouched test set.
-python src\evaluation\evaluate.py
+python -m src.evaluation.evaluate
 
 # Optional: compare against a normal-only Isolation Forest baseline.
-python src\evaluation\benchmark.py
+python -m src.evaluation.benchmark
 
 # Start the API in a second terminal, then launch the dashboard.
 uvicorn api.main:app --port 8000
@@ -92,7 +91,7 @@ All runtime artifacts are written under `data/processed/` and are intentionally 
 - Upload an UNSW-NB15-style CSV for real inference
 - Download predictions containing `sample_id`, reconstruction error, binary prediction, and readable label
 - Data-quality report for missing fields, numeric mean shifts, and unseen categories
-- Baseline comparison when `python src\evaluation\benchmark.py` has been run
+- Baseline comparison when `python -m src.evaluation.benchmark` has been run
 
 The dashboard never trains a model. It loads the saved artifacts only.
 
@@ -122,7 +121,8 @@ the images and are mounted read-only.
 
 ## Limitations and next steps
 
-The autoencoder is an unsupervised baseline, not a claim of production-ready
+The autoencoder trains on normal traffic only, but choosing its threshold uses
+labelled validation data. It is a baseline, not a claim of production-ready
 intrusion prevention. Before a real security deployment, add organization-level
 identity/authentication, external secret storage, load testing, alert routing,
 and a supervised benchmark with per-attack-category analysis.

@@ -1,156 +1,35 @@
+"""Print a short data-quality profile of the UNSW-NB15 training and test files."""
+
 import pandas as pd
-from pathlib import Path
+
+from src.preprocess import RAW_DIR
 
 
-# --------------------------------------------------
-# Project paths
-# --------------------------------------------------
-
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
-
-TRAIN_PATH = PROJECT_ROOT / "data" / "raw" / "UNSW_NB15_training-set.csv"
-TEST_PATH = PROJECT_ROOT / "data" / "raw" / "UNSW_NB15_testing-set.csv"
+def section(title: str) -> None:
+    print(f"\n{title}\n{'-' * len(title)}")
 
 
-# --------------------------------------------------
-# Load datasets
-# --------------------------------------------------
+def main() -> None:
+    train_df = pd.read_csv(RAW_DIR / "UNSW_NB15_training-set.csv")
+    test_df = pd.read_csv(RAW_DIR / "UNSW_NB15_testing-set.csv")
 
-print("\n" + "=" * 60)
-print("LOADING DATASETS")
-print("=" * 60)
+    section("Shape and duplicates")
+    for name, frame in (("Training", train_df), ("Testing", test_df)):
+        print(f"{name}: {frame.shape[0]:,} rows, {frame.shape[1]} columns, {frame.duplicated().sum():,} duplicates")
 
-train_df = pd.read_csv(TRAIN_PATH)
-test_df = pd.read_csv(TEST_PATH)
+    section("Missing values")
+    missing = train_df.isna().sum()
+    print(missing[missing > 0].to_string() if missing.any() else "None")
 
-print(f"Training dataset shape: {train_df.shape}")
-print(f"Testing dataset shape : {test_df.shape}")
+    section("Label share (%)")
+    print((train_df["label"].value_counts(normalize=True) * 100).round(2).to_string())
 
+    section("Attack categories")
+    print(train_df["attack_cat"].value_counts(dropna=False).to_string())
 
-# --------------------------------------------------
-# Basic information
-# --------------------------------------------------
-
-print("\n" + "=" * 60)
-print("TRAINING DATASET INFO")
-print("=" * 60)
-
-print(train_df.info())
+    section("Numeric summary")
+    print(train_df.describe().T.to_string())
 
 
-# --------------------------------------------------
-# First five rows
-# --------------------------------------------------
-
-print("\n" + "=" * 60)
-print("FIRST 5 ROWS")
-print("=" * 60)
-
-print(train_df.head())
-
-
-# --------------------------------------------------
-# Column names
-# --------------------------------------------------
-
-print("\n" + "=" * 60)
-print("COLUMN NAMES")
-print("=" * 60)
-
-for column in train_df.columns:
-    print(column)
-
-
-# --------------------------------------------------
-# Missing values
-# --------------------------------------------------
-
-print("\n" + "=" * 60)
-print("MISSING VALUES")
-print("=" * 60)
-
-missing_values = train_df.isnull().sum()
-
-print(missing_values[missing_values > 0])
-
-
-# --------------------------------------------------
-# Duplicate records
-# --------------------------------------------------
-
-print("\n" + "=" * 60)
-print("DUPLICATE RECORDS")
-print("=" * 60)
-
-print("Training duplicates:", train_df.duplicated().sum())
-print("Testing duplicates :", test_df.duplicated().sum())
-
-
-# --------------------------------------------------
-# Target distribution
-# --------------------------------------------------
-
-print("\n" + "=" * 60)
-print("TARGET DISTRIBUTION")
-print("=" * 60)
-
-print(train_df["label"].value_counts())
-print("\nPercentage:")
-print(train_df["label"].value_counts(normalize=True) * 100)
-
-
-# --------------------------------------------------
-# Attack categories
-# --------------------------------------------------
-
-print("\n" + "=" * 60)
-print("ATTACK CATEGORIES")
-print("=" * 60)
-
-print(train_df["attack_cat"].value_counts(dropna=False))
-
-
-# --------------------------------------------------
-# Numerical columns
-# --------------------------------------------------
-
-print("\n" + "=" * 60)
-print("NUMERICAL COLUMNS")
-print("=" * 60)
-
-numerical_columns = train_df.select_dtypes(
-    include=["int64", "float64"]
-).columns
-
-print(list(numerical_columns))
-
-
-# --------------------------------------------------
-# Categorical columns
-# --------------------------------------------------
-
-print("\n" + "=" * 60)
-print("CATEGORICAL COLUMNS")
-print("=" * 60)
-
-categorical_columns = train_df.select_dtypes(
-    include=["object"]
-).columns
-
-print(list(categorical_columns))
-
-
-# --------------------------------------------------
-# Statistical summary
-# --------------------------------------------------
-
-print("\n" + "=" * 60)
-print("STATISTICAL SUMMARY")
-print("=" * 60)
-
-print(train_df.describe(include="all").T)
-
-
-print("\n" + "=" * 60)
-print("DATA PROFILING COMPLETE")
-print("=" * 60)
+if __name__ == "__main__":
+    main()

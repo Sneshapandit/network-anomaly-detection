@@ -1,6 +1,6 @@
 """Prepare UNSW-NB15 data and save the preprocessing contract for inference.
 
-Run from the repository root with ``python src/preprocess.py``. The encoder
+Run from the repository root with ``python -m src.preprocess``. The encoder
 and scaler are fitted only on the training partition; validation, test, and
 uploaded data are transformed with those same fitted objects.
 """

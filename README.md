@@ -2,7 +2,7 @@
 
 An end-to-end machine-learning system for detecting anomalous network traffic in the UNSW-NB15 dataset. The project combines a normal-only autoencoder, reproducible preprocessing, validation-based threshold selection, a Streamlit dashboard, and batch inference for new CSV files.
 
-**Live app:** https://network-anomaly-detection.streamlit.app
+**Live app:** https://snesha-network-anomaly.streamlit.app
 
 ## Results
 

@@ -2,6 +2,19 @@
 
 An end-to-end machine-learning system for detecting anomalous network traffic in the UNSW-NB15 dataset. The project combines a normal-only autoencoder, reproducible preprocessing, validation-based threshold selection, a Streamlit dashboard, and batch inference for new CSV files.
 
+**Live app:** https://network-anomaly-detection.streamlit.app
+
+## Results
+
+On the 82,332 records of the official test set, which are not used for training or for choosing the threshold:
+
+| Model | Accuracy | Precision | Recall | F1 | ROC-AUC |
+|---|---|---|---|---|---|
+| Autoencoder | 84.0% | 87.3% | 83.1% | 0.851 | 0.900 |
+| Isolation Forest (baseline) | 73.5% | 72.9% | 82.5% | 0.774 | 0.780 |
+
+The autoencoder still raises a false alarm on 14.8% of normal traffic and misses 16.9% of attacks.
+
 ## What it does
 
 ```text
@@ -61,9 +74,11 @@ python -m src.evaluation.evaluate
 # Optional: compare against a normal-only Isolation Forest baseline.
 python -m src.evaluation.benchmark
 
-# Start the API in a second terminal, then launch the dashboard.
-uvicorn api.main:app --port 8000
+# Launch the dashboard. It uses the saved model directly.
 streamlit run dashboard\app.py
+
+# Optional: run the inference API, and set INFERENCE_API_URL to make the dashboard use it.
+uvicorn api.main:app --port 8000
 ```
 
 Optional API protection: copy `.env.example` to `.env`, choose a long random
@@ -72,7 +87,7 @@ sends it as `X-API-Key`; `/health` remains public for deployment probes.
 
 ## Saved artifacts
 
-All runtime artifacts are written under `data/processed/` and are intentionally ignored by Git:
+All runtime artifacts are written under `data/processed/`. The files the dashboard needs are in the repository, so it runs without retraining. The raw data and training arrays are ignored by Git:
 
 | Artifact | Purpose |
 |---|---|
@@ -88,7 +103,7 @@ All runtime artifacts are written under `data/processed/` and are intentionally 
 
 - Current test-set performance, confusion matrix, and reconstruction-error analysis
 - Model-status panel with feature count, saved threshold, and training date
-- Upload an UNSW-NB15-style CSV for real inference
+- Upload an UNSW-NB15-style CSV for real inference, or try the included `sample_traffic.csv` (120 test records)
 - Download predictions containing `sample_id`, reconstruction error, binary prediction, and readable label
 - Data-quality report for missing fields, numeric mean shifts, and unseen categories
 - Baseline comparison when `python -m src.evaluation.benchmark` has been run
@@ -126,3 +141,7 @@ labelled validation data. It is a baseline, not a claim of production-ready
 intrusion prevention. Before a real security deployment, add organization-level
 identity/authentication, external secret storage, load testing, alert routing,
 and a supervised benchmark with per-attack-category analysis.
+
+## Data
+
+[UNSW-NB15](https://research.unsw.edu.au/projects/unsw-nb15-dataset): N. Moustafa and J. Slay, "UNSW-NB15: a comprehensive data set for network intrusion detection systems", MilCIS, 2015.

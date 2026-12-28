@@ -2,6 +2,7 @@ import streamlit as st
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+import io
 import json
 import os
 import sys
@@ -22,8 +23,9 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-INFERENCE_API_URL = os.getenv("INFERENCE_API_URL", "http://localhost:8000")
+INFERENCE_API_URL = os.getenv("INFERENCE_API_URL")
 INFERENCE_API_KEY = os.getenv("INFERENCE_API_KEY")
+SAMPLE_FILE = PROJECT_ROOT / "sample_traffic.csv"
 
 PASTEL = {
     # These are intentionally darker than the surrounding pastels so chart
@@ -72,6 +74,30 @@ def get_api_health() -> dict | None:
 def api_headers() -> dict[str, str]:
     """Supply API credentials only when the deployment enables them."""
     return {"X-API-Key": INFERENCE_API_KEY} if INFERENCE_API_KEY else {}
+
+
+def run_inference(name: str, content: bytes) -> tuple[pd.DataFrame, dict]:
+    """Send traffic to the API when one is configured, otherwise use the saved model directly."""
+    if INFERENCE_API_URL:
+        response = requests.post(
+            f"{INFERENCE_API_URL}/predict",
+            files={"file": (name, content, "text/csv")},
+            headers=api_headers(),
+            timeout=120,
+        )
+        if not response.ok:
+            try:
+                detail = response.json().get("detail", response.text)
+            except ValueError:
+                detail = response.text
+            raise ValueError(detail)
+        body = response.json()
+        return pd.DataFrame(body["predictions"]), body["quality"]
+
+    from src.inference.predict import inspect_upload, predict_dataframe
+
+    dataframe = pd.read_csv(io.BytesIO(content))
+    return predict_dataframe(dataframe), inspect_upload(dataframe)
 
 
 # ============================================================
@@ -373,8 +399,9 @@ selection_method = threshold_config.get("selection_method", "saved training conf
 
 with st.sidebar:
     st.header("Model Status")
-    api_health = get_api_health()
-    if api_health:
+    if not INFERENCE_API_URL:
+        st.success("Model ready")
+    elif get_api_health():
         st.success("Inference API connected")
     else:
         st.warning("Inference API offline")
@@ -442,24 +469,24 @@ st.caption(
     "Upload a UNSW-NB15-style CSV. The saved encoder, scaler, model, and production threshold are used; no retraining occurs."
 )
 uploaded_file = st.file_uploader("Upload network traffic CSV", type="csv")
+sample_column, download_column, _ = st.columns([1, 1, 2])
+if sample_column.button("Try sample traffic", width="stretch"):
+    st.session_state.use_sample = True
+download_column.download_button(
+    "Download sample CSV", SAMPLE_FILE.read_bytes(), "sample_traffic.csv", "text/csv", width="stretch"
+)
 
 if uploaded_file is not None:
+    traffic = (uploaded_file.name, uploaded_file.getvalue())
+elif st.session_state.get("use_sample"):
+    traffic = (SAMPLE_FILE.name, SAMPLE_FILE.read_bytes())
+else:
+    traffic = None
+
+if traffic is not None:
     try:
-        response = requests.post(
-            f"{INFERENCE_API_URL}/predict",
-            files={"file": (uploaded_file.name, uploaded_file.getvalue(), "text/csv")},
-            headers=api_headers(),
-            timeout=120,
-        )
-        if not response.ok:
-            try:
-                detail = response.json().get("detail", response.text)
-            except ValueError:
-                detail = response.text
-            raise RuntimeError(detail)
-        inference_response = response.json()
-        results = pd.DataFrame(inference_response["predictions"])
-        quality = inference_response["quality"]
+        with st.spinner("Checking traffic..."):
+            results, quality = run_inference(*traffic)
         uploaded_anomalies = int(results["prediction"].sum())
         uploaded_total = len(results)
         uploaded_normal = uploaded_total - uploaded_anomalies

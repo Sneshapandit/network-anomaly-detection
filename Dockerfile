@@ -11,6 +11,7 @@ COPY src ./src
 COPY api ./api
 COPY dashboard ./dashboard
 COPY .streamlit ./.streamlit
+COPY sample_traffic.csv .
 
 # Mount trained artifacts at runtime; this keeps datasets/models out of the image.
 VOLUME ["/app/data/processed"]

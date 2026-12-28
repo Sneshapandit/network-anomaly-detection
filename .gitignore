@@ -8,9 +8,19 @@ __pycache__/
 
 data/raw/*
 data/processed/*
+!data/processed/anomaly_autoencoder.keras
+!data/processed/encoder.pkl
+!data/processed/scaler.pkl
+!data/processed/preprocessing_metadata.pkl
+!data/processed/threshold.json
+!data/processed/training_profile.json
+!data/processed/model_metadata.json
+!data/processed/isolation_forest_baseline.json
+!data/processed/y_test.npy
+!data/processed/y_pred.npy
+!data/processed/reconstruction_error.npy
+!data/processed/normal_reconstruction_error.npy
 
 *.h5
-*.keras
-*.pkl
 
 .DS_Store

@@ -1,0 +1,59 @@
+{
+  "model_name": "isolation_forest_normal_only_baseline",
+  "created_at_utc": "2026-12-28T17:55:38.127081+00:00",
+  "parameters": {
+    "bootstrap": false,
+    "contamination": "auto",
+    "max_features": 1.0,
+    "max_samples": 256,
+    "n_estimators": 200,
+    "n_jobs": 1,
+    "random_state": 42,
+    "verbose": 0,
+    "warm_start": false
+  },
+  "threshold": -0.07425226994392359,
+  "selection_method": "maximum_f1_on_validation_set",
+  "validation_metrics": {
+    "accuracy": 0.8089480737973709,
+    "balanced_accuracy": 0.7883517828713873,
+    "precision": 0.8702290076335878,
+    "recall": 0.8453642800284888,
+    "f1": 0.8576164569874193,
+    "false_positive_rate": 0.2686607142857143,
+    "false_negative_rate": 0.15463571997151115,
+    "confusion_matrix": [
+      [
+        8191,
+        3009
+      ],
+      [
+        3691,
+        20178
+      ]
+    ],
+    "roc_auc": 0.8331454931830288,
+    "average_precision": 0.9077463360310173
+  },
+  "test_metrics": {
+    "accuracy": 0.7349268814069864,
+    "balanced_accuracy": 0.7247973056441246,
+    "precision": 0.7292121684867394,
+    "recall": 0.8248919085855466,
+    "f1": 0.7741067362232434,
+    "false_positive_rate": 0.37529729729729727,
+    "false_negative_rate": 0.17510809141445335,
+    "confusion_matrix": [
+      [
+        23114,
+        13886
+      ],
+      [
+        7938,
+        37394
+      ]
+    ],
+    "roc_auc": 0.7799541622050887,
+    "average_precision": 0.813338657938743
+  }
+}

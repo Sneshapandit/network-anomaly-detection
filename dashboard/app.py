@@ -772,15 +772,18 @@ sample_indices = np.arange(
 ax.plot(
     sample_indices,
     reconstruction_error,
-    linewidth=1,
-    color=PASTEL["blue"]
+    linestyle="none",
+    marker=".",
+    markersize=1.5,
+    alpha=0.5,
+    color="#5B9DB8"
 )
 
 ax.axhline(
     threshold,
     linestyle="--",
     linewidth=2,
-    color=PASTEL["rose"],
+    color="#C2476A",
     label=f"Threshold = {threshold:.6f}"
 )
 
@@ -794,8 +797,9 @@ ax.set_xlabel(
 )
 
 ax.set_ylabel(
-    "Reconstruction Error"
+    "Reconstruction Error (log scale)"
 )
+ax.set_yscale("log")
 
 ax.legend()
 
@@ -825,7 +829,7 @@ fig, ax = plt.subplots(
 
 ax.hist(
     reconstruction_error,
-    bins=100,
+    bins=np.geomspace(max(reconstruction_error.min(), 1e-6), reconstruction_error.max(), 100),
     color=PASTEL["mint"],
     edgecolor="#FFFFFF",
     linewidth=0.4
@@ -835,7 +839,7 @@ ax.axvline(
     threshold,
     linestyle="--",
     linewidth=2,
-    color=PASTEL["rose"],
+    color="#C2476A",
     label=f"Threshold = {threshold:.6f}"
 )
 
@@ -844,8 +848,9 @@ ax.set_title(
 )
 
 ax.set_xlabel(
-    "Reconstruction Error"
+    "Reconstruction Error (log scale)"
 )
+ax.set_xscale("log")
 
 ax.set_ylabel(
     "Frequency"
@@ -883,8 +888,8 @@ col1, col2, col3 = st.columns(3)
 with col1:
 
     st.metric(
-        "Selection Method",
-        selection_method.replace("_", " ").title()
+        "Chosen By",
+        "Best F1" if "f1" in selection_method else selection_method.replace("_", " ").title()
     )
 
 
